@@ -14,7 +14,7 @@ class CreateAbsensTable extends Migration
     public function up()
     {
         /*
-        Ketika Dosen buat absen my expect:
+        Ketika Guru buat absen my expect:
             id:1
             guru_id:1
             siswa:null
@@ -26,7 +26,7 @@ class CreateAbsensTable extends Migration
             pertemuan:null
         */
         /*
-        Ketika Mahasiswa absen my expect:
+        Ketika Siswa absen my expect:
             id:2
             guru_id:0
             siswa:3

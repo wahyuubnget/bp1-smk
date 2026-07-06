@@ -17,49 +17,66 @@ class KelasController extends Controller
     public function masuk($id)
     {
         $jadwal_id = decrypt($id);
-        $jadwal = Jadwal::where('id', $jadwal_id)->first();
+        $jadwal = Jadwal::findOrFail($jadwal_id);
 
-        $absens = Auth::user()->absens()->where('jadwal_id', $jadwal_id)->paginate(5);
+        $user = Auth::guard('siswa')->user();
 
-        $test = collect([
-            ['jadwal_id' => 2, 'nama' => 'fadlie'],
-            ['jadwal_id' => 3, 'nama' => 'udin']
-        ]);
+        $absens = $user->absens()
+            ->where('jadwal_id', $jadwal_id)
+            ->paginate(5);
 
-        //Untuk membatasi waktu absen misal : jam masuk 12:00 sedangkan waktu saat itu belum jam 12:00 
-        //Jadi tidak bisa absen kalau belum waktu nya dan juga berlaku untuk jam keluar, jika lebih dari waktu
-        //Jam Keluar ya sudah tidak bisa absen lagi
+        // ✅ CEK WAKTU ABSEN
         if (hariIndo() == $jadwal->hari) {
-            $waktuAbsen = $this->waktuSekarang() >= $jadwal->jam_masuk && $this->waktuSekarang() <= $jadwal->jam_keluar;
+            $waktuAbsen = $this->waktuSekarang() >= $jadwal->jam_masuk 
+                        && $this->waktuSekarang() <= $jadwal->jam_keluar;
         } else {
             $waktuAbsen = false;
         }
 
-        $allowMhsAbsen = Absen::where('jadwal_id', $jadwal_id)->where('parent', 0)->whereDate('created_at', now())->first();
-        $isAbsen = Auth::user()->isAbsen($jadwal_id)->first();
+        // ✅ CEK APAKAH GURU SUDAH BUKA ABSEN HARI INI
+        $allowSwAbsen = Absen::where('jadwal_id', $jadwal_id)
+            ->where('parent', 0)
+            ->whereDate('created_at', now())
+            ->exists(); // TRUE / FALSE
 
-        return view('frontend.siswa.kelas.masuk', compact('jadwal', 'absens', 'waktuAbsen', 'allowMhsAbsen', 'isAbsen'));
+        // ✅ CEK APAKAH SISWA SUDAH ABSEN
+        $isAbsen = $user->isAbsen($jadwal_id)->first();
+
+        return view('frontend.siswa.kelas.masuk', compact(
+            'jadwal',
+            'absens',
+            'waktuAbsen',
+            'allowSwAbsen',
+            'isAbsen'
+        ));
     }
 
     public function absen()
     {
         $jadwal_id = decrypt(request('jadwal'));
-        $absen = Absen::where('jadwal_id', $jadwal_id)->where('parent', 0)->latest()->first();
-        $isAbsen = Auth::user()->isAbsen($jadwal_id)->first();
+        $user = Auth::guard('siswa')->user();
 
+        $absen = Absen::where('jadwal_id', $jadwal_id)
+            ->where('parent', 0)
+            ->latest()
+            ->first();
 
-        //Jika siswa yang login sudah absen pada waktu yang ditentukan jangan kasih absen lagi
-        if (!$isAbsen) {
-            //Jika belum izinkan absen
-            Absen::updateOrCreate([
-                'siswa_id' => Auth::Id(),
-                'parent' => $absen->id
-            ], [
-                'jadwal_id' => $jadwal_id,
-                'pertemuan' => $absen->pertemuan,
-                'parent' => $absen->id,
-                'status' => true,
-            ]);
+        $isAbsen = $user->isAbsen($jadwal_id)->first();
+
+        // ✅ CEK JIKA SUDAH ABSEN
+        if (!$isAbsen && $absen) {
+            Absen::updateOrCreate(
+                [
+                    'siswa_id' => $user->id,
+                    'parent' => $absen->id
+                ],
+                [
+                    'jadwal_id' => $jadwal_id,
+                    'pertemuan' => $absen->pertemuan,
+                    'parent' => $absen->id,
+                    'status' => true,
+                ]
+            );
         }
 
         return back();
@@ -67,19 +84,19 @@ class KelasController extends Controller
 
     public function materi($id)
     {
-        //Decrypt var $id dari jadwal
-        $jadwal_id =  decrypt($id);
+        $jadwal_id = decrypt($id);
+        $jadwal = Jadwal::findOrFail($jadwal_id);
 
-        //Setelah di decrypt cari. apakah id ada di dalam table jadwal
-        //jika ada tampilkan hanya 1
-        $jadwal = Jadwal::whereId($jadwal_id)->first();
+        $user = Auth::guard('siswa')->user();
+
         $materis = Materi::where('mapel_id', $jadwal->mapel_id)
             ->where('guru_id', $jadwal->guru_id)
             ->where('kelas_id', $jadwal->kelas_id)
-            ->latest()->get();
+            ->latest()
+            ->get();
 
-        if (Auth::guard('siswa')->user()->kelas_id != $jadwal->kelas_id) {
-            //Jika siswa yang login kelas_id tidak sama dengan kelas_id yang ada di jadwal return ke 404
+        // ✅ CEK KELAS SISWA
+        if ($user->kelas_id != $jadwal->kelas_id) {
             abort(404);
         }
 
@@ -88,22 +105,32 @@ class KelasController extends Controller
 
     public function tugas($jadwalId)
     {
-        $jadwal = Jadwal::whereId(decrypt($jadwalId))->first();
+        $jadwal = Jadwal::findOrFail(decrypt($jadwalId));
+        $user = Auth::guard('siswa')->user();
 
-        $tugas = Tugas::whereJadwalId($jadwal->id)->whereParent(0)->latest()->paginate(10);
-        $tugasHasBeenSent = Auth::user()->tugas()->whereJadwalId($jadwal->id)->paginate(10);
-        
-        return view('frontend.siswa.kelas.tugas.index', compact('jadwal', 'tugas', 'tugasHasBeenSent'));
+        $tugas = Tugas::where('jadwal_id', $jadwal->id)
+            ->where('parent', 0)
+            ->latest()
+            ->paginate(10);
+
+        $tugasHasBeenSent = $user->tugas()
+            ->where('jadwal_id', $jadwal->id)
+            ->paginate(10);
+
+        return view('frontend.siswa.kelas.tugas.index', compact(
+            'jadwal',
+            'tugas',
+            'tugasHasBeenSent'
+        ));
     }
 
     public function sendTugas($jadwalId, $tugasId)
     {
-        $jadwal = Jadwal::whereId(decrypt($jadwalId))->firstOrFail();
-        $tugas = Tugas::whereId($tugasId)->firstOrFail();
+        $jadwal = Jadwal::findOrFail(decrypt($jadwalId));
+        $tugas = Tugas::findOrFail($tugasId);
 
-        // kondisi jika tugas pengumpulan sudah lebih dari batas waktu
-        if ($tugas->pengumpulan < date('Y-m-d H:i:s')) {
-            return back()->with('error', 'Batas waktu pengumpulan tugas sudah lebih dari batas waktu');
+        if ($tugas->pengumpulan < now()) {
+            return back()->with('error', 'Batas waktu pengumpulan sudah lewat');
         }
 
         return view('frontend.siswa.kelas.tugas.kirim_tugas', compact('jadwal', 'tugas'));
@@ -115,12 +142,14 @@ class KelasController extends Controller
             'link' => 'required',
         ]);
 
-        $jadwal = Jadwal::whereId(decrypt($jadwalId))->firstOrFail();
-        $tugas = Tugas::whereId($tugasId)->firstOrFail();
-        if ($tugas->pengumpulan > date('Y-m-d H:i:s')) {
-            Auth::user()->tugas()->updateOrCreate(
+        $jadwal = Jadwal::findOrFail(decrypt($jadwalId));
+        $tugas = Tugas::findOrFail($tugasId);
+        $user = Auth::guard('siswa')->user();
+
+        if ($tugas->pengumpulan > now()) {
+            $user->tugas()->updateOrCreate(
                 [
-                    'siswa_id' => Auth::id(),
+                    'siswa_id' => $user->id,
                     'parent' => $tugas->id
                 ],
                 [
@@ -135,12 +164,13 @@ class KelasController extends Controller
                 ]
             );
 
-            session()->flash('success', 'Tugas berhasil dikirim');
-            return redirect()->route('tugas.mhs', encrypt($jadwal->id));
+            return redirect()
+                ->route('tugas.sw', encrypt($jadwal->id))
+                ->with('success', 'Tugas berhasil dikirim');
         }
 
-
-        session()->flash('error', 'Batas waktu pengumpulan tugas sudah lebih dari batas waktu');
-        return redirect()->route('tugas.mhs', encrypt($jadwal->id));
+        return redirect()
+            ->route('tugas.sw', encrypt($jadwal->id))
+            ->with('error', 'Batas waktu pengumpulan sudah lewat');
     }
 }

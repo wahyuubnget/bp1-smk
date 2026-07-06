@@ -43,3 +43,5 @@ class Mapel extends Model
         return strtoupper($this->attributes['kd_mapel']);
     }
 }
+
+

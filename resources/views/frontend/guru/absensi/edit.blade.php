@@ -1,72 +1,106 @@
 <x-app-layouts>
+    @push('styles')
+    @endpush
+
     <div class="card">
         <div class="card-header">
-            <h4>Form Edit Absensi</h4>
+            <h4>Edit Absensi</h4>
         </div>
+
         <div class="card-body col-md-8 col-sm">
+
+            {{-- SUCCESS MESSAGE --}}
             @if (session('success'))
-            <div class="alert alert-success alert-dismissible show fade">
-                <div class="alert-body">
+                <div class="alert alert-success alert-dismissible fade show">
                     <button class="close" data-dismiss="alert">
                         <span>×</span>
                     </button>
                     {!! session('success') !!}
                 </div>
-            </div>
             @endif
 
+            {{-- ERROR MESSAGE --}}
             @if ($errors->any())
-            <div class="alert alert-danger">
-                @foreach ($errors->all() as $message)
-                <li>{{ $message }}</li>
-                @endforeach
-            </div>
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
 
-            <form action="{{ route('absensi.update', Crypt::encryptString($absensi->id)) }}" method="post">
+            <form action="{{ route('absensi.update', Crypt::encryptString($absensi->id)) }}" method="POST">
                 @csrf
-                @method('patch')
-                {{-- <input type="hidden" value="{{ Crypt::encryptString($jadwal->id) }}" name="jadwal"> --}}
-                <div class="form-group">
-                    <label for="kelas">Kelas</label>
-                    <input disabled value="{{ $absensi->jadwal->kelas->kd_kelas }}" class="form-control">
-                </div>
-                <div class="form-group">
-                    <label for="mapel">Matapelajaran</label>
-                        <input disabled value="{{ $absensi->jadwal->mapel->nm_mapel }}" class="form-control">
-                </div>
-                <div class="form-group">
-                    <label for="pertemuan">Pertemuan</label>
-                    <input type="text" name="pertemuan" class="form-control @error('pertemuan')is-invalid @enderror"
-                        id="pertemuan" value="{{ $absensi->pertemuan }}" readonly>
-                    @error('pertemuan')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
+                @method('PATCH')
+
+                {{-- KELAS --}}
+                <x-input 
+                    label="Kelas"
+                    attr="kelas"
+                    value="{{ $absensi->jadwal->kelas->kd_kelas }}"
+                    readonly="true"
+                />
+
+                {{-- MAPEL --}}
+                <x-input 
+                    label="Matapelajaran"
+                    attr="mapel"
+                    value="{{ $absensi->jadwal->mapel->nm_mapel }}"
+                    readonly="true"
+                />
+
+                {{-- PERTEMUAN --}}
+                <x-input 
+                    label="Pertemuan"
+                    attr="pertemuan"
+                    value="{{ $absensi->pertemuan }}"
+                    readonly="true"
+                />
+
+                {{-- RANGKUMAN --}}
+                <div class="form-group mb-4">
+                    <label class="mb-2">Rangkuman</label>
+                    <textarea 
+                        name="rangkuman"
+                        class="form-control @error('rangkuman') is-invalid @enderror"
+                        rows="4"
+                    >{{ old('rangkuman', $absensi->rangkuman) }}</textarea>
+
+                    @error('rangkuman')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
                     @enderror
+
+                    <small class="text-muted">Boleh diisi di akhir pelajaran</small>
                 </div>
 
-                <div class="form-group">
-                    <label for="rangkuman">Rangkuman</label>
-                    <textarea name="rangkuman" id="rangkuman" class="form-control"></textarea>
-                    <code>
-                        Note: Boleh di isi diakhir pelajaran
-                    </code>
+                {{-- BERITA ACARA --}}
+                <div class="form-group mb-4">
+                    <label class="mb-2">Berita Acara</label>
+                    <textarea 
+                        name="berita_acara"
+                        class="form-control @error('berita_acara') is-invalid @enderror"
+                        rows="4"
+                    >{{ old('berita_acara', $absensi->berita_acara) }}</textarea>
+
+                    @error('berita_acara')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
+
+                    <small class="text-muted">Boleh diisi di akhir pelajaran</small>
                 </div>
 
-                <div class="form-group">
-                    <label for="berita_acara">Berita Acara</label>
-                    <textarea name="berita_acara" id="berita_acara" class="form-control"></textarea>
-                    <code>
-                        Note: Boleh di isi diakhir pelajaran
-                    </code>
-                </div>
+                {{-- BUTTON --}}
+                <x-button>Update</x-button>
 
-
-                <div class="form-group">
-                    <x-button>Update</x-button>
-                </div>
             </form>
         </div>
     </div>
+
+    @push('scrips')
+    @endpush
 </x-app-layouts>

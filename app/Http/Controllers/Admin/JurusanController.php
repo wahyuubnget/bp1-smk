@@ -16,6 +16,7 @@ class JurusanController extends Controller
         if(request('q')) {
             return $this->search(Jurusan::class, 'backend.jurusan.index', 'jurusan', 'nama');
         }
+
         $jurusan = Jurusan::get();
         return view('backend.jurusan.index', compact('jurusan'));
     }
@@ -27,13 +28,11 @@ class JurusanController extends Controller
 
     public function store(JurusanRequest $request)
     {   
-        
         $nm_jr = $request->nama;
         $arr = explode(' ', $nm_jr);
         $singkatan = '';
 
-        foreach($arr as $kata)
-        {
+        foreach($arr as $kata) {
             $singkatan .= substr($kata, 0, 1);
         }
 
@@ -42,37 +41,41 @@ class JurusanController extends Controller
             'nama' => $nm_jr
         ]);
 
-        return redirect(route('jurusan.index'))->with('success','Berhasil menyimpan data jurusan');
+        return redirect(route('jurusan.index'))
+            ->with('success','Berhasil menyimpan data jurusan');
     }
 
-    public function edit(Jurusan $jurusa)
+    // 🔥 FIX DI SINI
+    public function edit(Jurusan $jurusan)
     {
-        return view('backend.jurusan.edit',compact('jurusa'));
+        return view('backend.jurusan.edit', compact('jurusan'));
     }
 
-    public function update(JurusanRequest $request, Jurusan $jurusa)
+    // 🔥 FIX DI SINI
+    public function update(JurusanRequest $request, Jurusan $jurusan)
     {
-
         $nm_jr = $request->nama;
         $arr = explode(' ', $nm_jr);
         $singkatan = '';
 
-        foreach($arr as $kata)
-        {
+        foreach($arr as $kata) {
             $singkatan .= substr($kata, 0, 1);
         }
 
-        $jurusa->update([
+        $jurusan->update([
             'kd_jr' => strtoupper($singkatan),
             'nama' => $nm_jr
         ]);
 
-        return redirect(route('jurusan.index'))->with('success', 'Berhasil update data jurusan');
+        return redirect(route('jurusan.index'))
+            ->with('success', 'Berhasil update data jurusan');
     }
 
-    public function destroy(Jurusan $jurusa)
+    // 🔥 FIX DI SINI
+    public function destroy(Jurusan $jurusan)
     {
-        $jurusa->delete();
+        $jurusan->delete();
+
         return back()->with('success', 'Berhasil hapus data jurusan');
     }
 }

@@ -1,47 +1,67 @@
 <x-app-layouts>
+    @push('styles')
+    @endpush
+
     <div class="card">
         <div class="card-header">
-            <h5 class="text-uppercase">Buat absen untuk kelas <b>{{ $jadwal->kelas->kd_kelas }}</b></h5>
+            <h4>Buat Absen Kelas <b>{{ $jadwal->kelas->kd_kelas }}</b></h4>
         </div>
+
         <div class="card-body col-md-8 col-sm">
-            <form action="{{ route('absensi.store') }}" method="post">
+            <form action="{{ route('absensi.store') }}" method="POST">
                 @csrf
-                <input type="hidden" value="{{ encrypt($jadwal->id) }}" name="jadwal">
+
+                {{-- hidden data --}}
+                <input type="hidden" name="jadwal" value="{{ encrypt($jadwal->id) }}">
                 <input type="hidden" name="kelas" value="{{ $jadwal->kelas->id }}">
-                <x-input attr="mapel" label="Matakuliah" readonly value="{{ $jadwal->mapel->nm_mapel }}" />
-                <div class="form-group">
-                    <label for="pertemuan">Pertemuan</label>
-                    <input autofocus type="text" name="pertemuan"
-                        class="form-control @error('pertemuan')is-invalid @enderror" id="pertemuan"
-                        value="{{ $absen->pertemuan ?? '' }}">
+
+                {{-- MAPEL --}}
+                <x-input 
+                    label="Matapelajaran"
+                    attr="mapel"
+                    value="{{ $jadwal->mapel->nm_mapel }}"
+                    readonly="true"
+                />
+
+                {{-- PERTEMUAN --}}
+                <div class="form-group mb-4">
+                    <label class="mb-2">Pertemuan</label>
+                    <input 
+                        autofocus
+                        type="text"
+                        name="pertemuan"
+                        value="{{ old('pertemuan', $absen->pertemuan ?? '') }}"
+                        class="form-control @error('pertemuan') is-invalid @enderror"
+                    >
+
                     @error('pertemuan')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
                     @enderror
                 </div>
 
-                {{-- <div class="form-group">
-                    <label for="rangkuman">Rangkuman</label>
-                    <textarea name="rangkuman" id="rangkuman" class="form-control"></textarea>
-                    <code>
-                        Note: Boleh di isi diakhir pelajaran
-                    </code>
+                {{-- NOTE (opsional aktifkan kalau nanti dipakai)
+                <div class="form-group mb-3">
+                    <label>Rangkuman</label>
+                    <textarea name="rangkuman" class="form-control"></textarea>
+                    <small class="text-muted">Boleh diisi di akhir pelajaran</small>
                 </div>
 
-                <div class="form-group">
-                    <label for="berita_acara">Berita Acara</label>
-                    <textarea name="berita_acara" id="berita_acara" class="form-control"></textarea>
-                    <code>
-                        Note: Boleh di isi diakhir pelajaran
-                    </code>
-                </div> --}}
-
-
-                <div class="form-group">
-                    <x-button>Simpan</x-button>
+                <div class="form-group mb-4">
+                    <label>Berita Acara</label>
+                    <textarea name="berita_acara" class="form-control"></textarea>
+                    <small class="text-muted">Boleh diisi di akhir pelajaran</small>
                 </div>
+                --}}
+
+                {{-- BUTTON --}}
+                <x-button>Simpan</x-button>
+
             </form>
         </div>
     </div>
+
+    @push('scrips')
+    @endpush
 </x-app-layouts>

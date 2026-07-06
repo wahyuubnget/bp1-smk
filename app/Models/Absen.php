@@ -10,7 +10,7 @@ class Absen extends Model
 {
     use HasFactory;
 
-    protected $fillable = [ 'parent','siswa_id', 'status', 'pertemuan', 'rangkuman', 'berita_acara', 'jadwal_id'];
+    protected $fillable = [ 'parent','siswa_id','guru_id', 'status', 'pertemuan', 'rangkuman', 'berita_acara', 'jadwal_id'];
     // protected $with = ['jadwal'];
 
     public function siswa()

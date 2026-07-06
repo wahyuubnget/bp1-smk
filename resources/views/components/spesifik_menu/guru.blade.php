@@ -36,8 +36,18 @@
 @include('components.spesifik_menu.partials.menu',[
 'icon' => 'bar-chart-2',
 'parentName' => 'Laporan',
-'childName' => ['Nilai', 'Absensi'],
-'nameRoute' => ['laporan.nilai', 'laporan.absensi'],
-'countChild' => 2,
+'childName' => [
+    'Nilai',
+    'PSTS',
+    'PSAT',
+    'Absensi'
+],
+'nameRoute' => [
+    'laporan.nilai',
+    'guru.nilai.psts',
+    'guru.nilai.psat',
+    'laporan.absensi'
+],
+'countChild' => 4,
 ])
 @endcan

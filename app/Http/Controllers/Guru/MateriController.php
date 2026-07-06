@@ -12,71 +12,128 @@ use Illuminate\Support\Facades\{Auth, Storage};
 class MateriController extends Controller
 {
 
-    public function create($id)
-    {
-        $jadwalId = decrypt($id);
-        $jadwal = Jadwal::where('id', $jadwalId)
-            ->where('guru_id', Auth::Id())
-            ->first();
+public function create($id)
+{
+$jadwalId = decrypt($id);
 
-        return view('frontend.guru.materi.create', compact('jadwal'));
-    }
+$jadwal = Jadwal::where('id',$jadwalId)
+->where('guru_id',Auth::id())
+->firstOrFail();
 
-    public function store(MateriRequest $request)
-    {
-        $materi = $request->all();
-        
-        if ($request->tipe == 'pdf') {
-            $fileName = time() . '.' . $request->file('file_or_link')->extension();
-            $materi['file_or_link'] = $request->file('file_or_link')->storeAs("materials", $fileName);
-        }
+return view('frontend.guru.materi.create',compact('jadwal'));
+}
 
-        Auth::user()->materis()->create($materi);
+public function store(MateriRequest $request)
+{
 
-        return redirect(route('kelas.materi', $materi['jadwal']))->with('success', 'Berhasil membuat materi');
-    }
+$data = $request->only([
+'kelas_id',
+'mapel_id',
+'judul',
+'pertemuan',
+'tipe',
+'deskripsi',
+'jadwal'
+]);
 
-    public function edit($materiId)
-    {
-        $materi = Materi::findOrFail(decrypt($materiId));
-        
-        return view('frontend.guru.materi.edit', compact('materi'));
-    }
+if($request->tipe == 'pdf'){
 
-    public function update($materiId, MateriRequest $request)
-    {
-        $materi = Materi::findOrFail(decrypt($materiId));
+if($request->hasFile('file_or_link')){
 
-        $attr = $request->all();
-        if ($request->tipe == 'pdf' && $request->file_or_link) {
-            Storage::delete($materi->file_or_link);
-            $fileName = time() . '.' . $request->file('file_or_link')->extension();
-            $file = $request->file('file_or_link')->storeAs("materials", $fileName);
-        }else{
-            $file = $materi->file_or_link;
-        }
+$file = $request->file('file_or_link');
 
-        if ($request->tipe == 'youtube') {
-            Storage::delete($materi->file_or_link);
-            $attr['file_or_link'] = $request->file_or_link;
-        }else{
-            $attr['file_or_link'] = $file;
-        }
-        
-        $materi->update($attr);
+$fileName = time().'.'.$file->extension();
 
-        return back()->with('success', 'Berhasil mengedit materi');
-    }
+$data['file_or_link'] = $file->storeAs('materials',$fileName);
 
-    public function destroy($materiId)
-    {
-        $materi = Materi::findOrFail($materiId);
+}
 
-        if ($materi->tipe == 'pdf') {
-            Storage::delete($materi->file_or_link);
-        }
-        $materi->delete();
+}
 
-        return back()->with('success', 'Berhasil menghapus materi');
-    }
+else{
+
+$data['file_or_link'] = $request->youtube_link;
+
+}
+
+Auth::user()->materis()->create($data);
+
+return redirect(route('kelas.materi',$data['jadwal']))
+->with('success','Berhasil membuat materi');
+
+}
+
+public function edit($materiId)
+{
+
+$materi = Materi::findOrFail(decrypt($materiId));
+
+return view('frontend.guru.materi.edit',compact('materi'));
+
+}
+
+public function update($materiId,MateriRequest $request)
+{
+
+$materi = Materi::findOrFail(decrypt($materiId));
+
+$data = $request->only([
+'kelas_id',
+'mapel_id',
+'judul',
+'pertemuan',
+'tipe',
+'deskripsi',
+'jadwal'
+]);
+
+if($request->tipe == 'pdf'){
+
+if($request->hasFile('file_or_link')){
+
+if($materi->file_or_link){
+Storage::delete($materi->file_or_link);
+}
+
+$file = $request->file('file_or_link');
+
+$fileName = time().'.'.$file->extension();
+
+$data['file_or_link'] = $file->storeAs('materials',$fileName);
+
+}
+
+}
+
+else{
+
+if($materi->file_or_link){
+Storage::delete($materi->file_or_link);
+}
+
+$data['file_or_link'] = $request->youtube_link;
+
+}
+
+$materi->update($data);
+
+return back()->with('success','Berhasil mengedit materi');
+
+}
+
+public function destroy($materiId)
+{
+
+$materi = Materi::findOrFail($materiId);
+
+if($materi->tipe == 'pdf'){
+Storage::delete($materi->file_or_link);
+}
+
+$materi->delete();
+
+return back()->with('success','Berhasil menghapus materi');
+
+}
+
 }

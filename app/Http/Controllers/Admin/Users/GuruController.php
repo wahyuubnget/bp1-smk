@@ -12,9 +12,9 @@ class GuruController extends Controller
 {
     public function index()
     {
-
         if (request()->wantsJson()) {
             $guru = Guru::latest()->with(['mapels', 'kelas'])->get();
+
             return DataTables::of($guru)
                 ->addColumn('mapels', function ($guru) {
                     return implode(', ', $guru->mapels->pluck('kd_mapel')->toArray());
@@ -25,20 +25,25 @@ class GuruController extends Controller
                 ->addColumn('action', function ($guru) {
                     $button = '
                         <div class="dropdown d-inline">
-                            <button class="btn btn-info dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Action
+                            <button class="btn btn-info dropdown-toggle" type="button" data-toggle="dropdown">
+                                Action
                             </button>
                             <div class="dropdown-menu">
-                                <a class="dropdown-item has-icon" href="' . route("gurus.edit", $guru) . '"><i class="
-                                fas fa-edit"></i> Edit</a>
+                                <a class="dropdown-item has-icon" href="' . route("gurus.edit", $guru) . '">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+
                                 <form action="' . route("gurus.destroy", $guru) . '" method="post" style="font-size:13px">
                                     ' . csrf_field() . '
                                     ' . method_field('delete') . '
-                                    <button type="submit" class="dropdown-item has-icon font-sm"><i class="fas fa-trash"></i> Delete</button>
+                                    <button type="submit" class="dropdown-item has-icon font-sm">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
                                 </form>
                             </div>
                         </div>
-                ';
+                    ';
+
                     return $button;
                 })
                 ->make(true);
@@ -59,82 +64,116 @@ class GuruController extends Controller
 
     public function store(GuruRequest $request)
     {
-        // return request()->all();
-        if (request('foto')) {
+        if ($request->foto) {
             $photo = $request->file('foto')->store('images/profile');
         } else {
             $photo = 'default.png';
         }
 
         $guru = Guru::create([
-            'nip' => $request->nip,
-            'nama' => $request->nama,
-            'email' => $request->email,
+            'nip'      => $request->nip,
+            'nama'     => $request->nama,
+            'email'    => $request->email,
             'password' => bcrypt($request->password),
-            'foto' => $photo,
+            'foto'     => $photo,
         ]);
 
         $guru->assignRole('guru');
-        $guru->kelas()->sync($request->kelas);
+
+        // simpan guru_mapel
         $guru->mapels()->sync($request->mapel);
-        return redirect(route('gurus.index'))->with('success', 'Berhasil membuat data guru');
+
+        // simpan guru_kelas + mapel_id
+        $guru->kelas()->detach();
+
+        foreach ($request->kelas as $kelas) {
+            foreach ($request->mapel as $mapel) {
+                $guru->kelas()->attach($kelas, [
+                    'mapel_id' => $mapel
+                ]);
+            }
+        }
+
+        return redirect(route('gurus.index'))
+            ->with('success', 'Berhasil membuat data guru');
     }
 
     public function edit(Guru $guru)
     {
-
         return view('backend.manajemen_user.guru.edit', [
-            'guru' => $guru,
+            'guru'   => $guru,
             'mapels' => Mapel::get(),
-            'kelas' => Kelas::get()
+            'kelas'  => Kelas::get()
         ]);
     }
 
     public function update(GuruRequest $request, Guru $guru)
     {
-
         if ($request->foto) {
-            Storage::delete($guru->foto);
+            if ($guru->foto != 'default.png') {
+                Storage::delete($guru->foto);
+            }
+
             $photo = $request->file('foto')->store('images/profile');
         } else {
             $photo = $guru->foto;
         }
 
         $guru->update([
-            'nama' => $request->nama,
+            'nama'  => $request->nama,
             'email' => $request->email,
-            'foto' => $photo,
+            'foto'  => $photo,
         ]);
 
-        $guru->kelas()->sync($request->kelas);
+        // update guru_mapel
         $guru->mapels()->sync($request->mapel);
-        return redirect(route('gurus.index'))->with('success', 'Berhasil update data guru');
+
+        // update guru_kelas + mapel_id
+        $guru->kelas()->detach();
+
+        foreach ($request->kelas as $kelas) {
+            foreach ($request->mapel as $mapel) {
+                $guru->kelas()->attach($kelas, [
+                    'mapel_id' => $mapel
+                ]);
+            }
+        }
+
+        return redirect(route('gurus.index'))
+            ->with('success', 'Berhasil update data guru');
     }
 
-    //Delete 1 per 1 data
     public function destroy(Guru $guru)
     {
-        $guru->delete();
-        Storage::delete($guru->foto);
         $guru->kelas()->detach();
         $guru->mapels()->detach();
+
+        if ($guru->foto != 'default.png') {
+            Storage::delete($guru->foto);
+        }
+
+        $guru->delete();
+
         return back();
     }
 
-    //Delete bisa sekaligus banyak data
     public function delete_checkbox()
     {
         $nips = request('nip');
-        // dd($nims);
+
         foreach ($nips as $i => $nip) {
             $gurus[] = Guru::where('nip', $nip)->get();
+
             foreach ($gurus[$i] as $guru) {
-                $guru->delete();
+
                 $guru->kelas()->detach();
                 $guru->mapels()->detach();
+
                 if ($guru->foto != 'default.png') {
                     Storage::delete($guru->foto);
                 }
+
+                $guru->delete();
             }
         }
     }

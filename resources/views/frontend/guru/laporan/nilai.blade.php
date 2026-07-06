@@ -1,87 +1,307 @@
 <x-app-layouts title="Seluruh nilai siswa">
-  @push('styles')
-      <style>
-          td:nth-child(1) {
-            width: 8em;
-            min-width: 23em;
-            /* max-width: 33em; */
-            word-break: break-all;
-          }
-      </style>
-  @endpush
-  <div class="card">
-      <div class="card-header">
-          {{-- <a href="{{ route('materis.create', encrypt($jadwal->id)) }}" class="btn btn-sm btn-dark"><i
-                  class="fas fa-plus"></i> Tambah materi</a> --}}
-      </div>
-      <div class="card-body">
-          <ul class="nav nav-tabs" id="myTab" role="tablist">
-            {{-- List Tab --}}
-            @foreach ($kelas as $key => $kls)
-              <li class="nav-item">
-                  <a class="nav-link{{ $loop->index == 0 ? ' active' : '' }}" data-toggle="tab" href="#content-{{ $key }}" role="tab"
-                      aria-controls="{{ $kls->kd_kelas }}" aria-selected="true">{{ $kls->kd_kelas }}</a>
-              </li> 
-            @endforeach
-            {{-- End List Tab --}}
-          </ul>
 
-          <div class="tab-content" id="myTabContent">
+@push('styles')
+<style>
 
-              {{-- Tab pane --}}
-              @foreach ($kelas as $key => $kls)
-                <div class="tab-pane fade{{ $loop->index == 0 ? ' show active' : '' }}" id="content-{{ $key }}" role="tabpanel" aria-labelledby="{{ $kls->kd_kelas }}-tab">
-                  <hr>
-                  <h5>{{ auth()->user()->mapels->find($kls->pivot->mapel_id)->nm_mapel ?? '' }}</h5>
-                  <hr>
-                  <a href="{{ route('laporan.nilai.export_excel', [$kls->id, $kls->pivot->mapel_id ?? '-']) }}" class="btn btn-success btn-md mb-3"><i class="fas fa-file-excel"></i> Export Excel</a>
-                  <div class="table-responsive">
-                    <table border="0px" class="table">
-                        <thead>
-                            <tr>
-                              <td class="bg-secondary text-center font-weight-bold">SISWA</td>
-                              @for ($i = 1; $i <= 16; $i++)
-                                <td class="text-center bg-secondary font-weight-bold">P {{ $i }}</td>
-                              @endfor
-                            </tr>
-                            @foreach ($siswa as $key => $sw)
-                                <tr>
-                                  @if ($sw->kelas_id == $kls->id)
-                                      <td style="background:{{ $key % 2 == 0 ? '#6FB2D2' : '' }}; border: 1px solid; border-color: #3A5BA0">
-                                        <li class="media">
-                                            <img alt="image" class="mr-3 rounded-circle" width="50"
-                                                src="{{ $sw->foto == 'default.png' ?  $sw->pictureDefault : $sw->picture }}">
-                                            <div class="media-body">
-                                                <div class="media-title">{{ $sw->nama }}</div>
-                                                <div class="text-job">{{ $sw->nim }}</div>
-                                            </div>
-                                        </li>  
-                                      </td>
-                                    @if ($sw->kelas_id == $kls->id)
-                                      @for ($i = 1; $i <= 16; $i++)
-                                        <td style="background:{{ $key % 2 == 0 ? '#6FB2D2' : '' }}; text-align: center; font-size: 18px; font-weight: bold; border: 1px solid; border-color: #3A5BA0">
-                                          @foreach($sw->tugas as $tugas)
-                                              @if ($tugas->pertemuan == $i && $kls->pivot->mapel_id == $tugas->jadwal->mapel_id)
-                                                {{ $tugas->nilai->nilai ?? 'Belum dinilai' }}
-                                              @endif
-                                          @endforeach
-                                        </td>
-                                      @endfor
-                                    @endif
-                                  @endif
-                                </tr>
-                            @endforeach
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
-                  </div>
-                </div>
-              @endforeach
-              {{-- End Tab Pane --}}
+/* =========================
+   TABLE FORCE DARK
+========================= */
 
-          </div>
-      </div>
-  </div>
+.table{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+    border-collapse:collapse !important;
+}
+
+.table thead th{
+    background:#0f172a !important;
+    color:#ffffff !important;
+    text-align:center !important;
+    vertical-align:middle !important;
+    border:1px solid rgba(255,255,255,.08) !important;
+}
+
+.table tbody td{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+    vertical-align:middle !important;
+    border:1px solid rgba(255,255,255,.08) !important;
+}
+
+/* Hover */
+.table tbody tr:hover td{
+    background:#2b3650 !important;
+}
+
+/* Paksa semua kolom sama */
+.table tbody td:nth-child(1),
+.table tbody td:nth-child(2),
+.table tbody td:nth-child(3),
+.table tbody td:nth-child(4),
+.table tbody td:nth-child(5),
+.table tbody td:nth-child(6),
+.table tbody td:nth-child(7),
+.table tbody td:nth-child(8),
+.table tbody td:nth-child(9){
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+}
+
+/* Header */
+.table thead th:nth-child(1),
+.table thead th:nth-child(2),
+.table thead th:nth-child(3),
+.table thead th:nth-child(4),
+.table thead th:nth-child(5),
+.table thead th:nth-child(6),
+.table thead th:nth-child(7),
+.table thead th:nth-child(8),
+.table thead th:nth-child(9){
+    background:#0f172a !important;
+    color:#ffffff !important;
+}
+
+/* Lebar Nama */
+.table tbody td:nth-child(2),
+.table thead th:nth-child(2){
+    min-width:220px;
+}
+
+/* Hilangkan warna dari template */
+.table-striped tbody tr:nth-of-type(odd) td,
+.table-striped tbody tr:nth-of-type(even) td,
+.table-bordered td,
+.table-bordered th,
+.table-hover tbody tr:hover td,
+.bg-white,
+.table-light,
+.thead-light{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+}
+
+</style>
+@endpush
+
+<div class="card">
+<div class="card-body">
+
+<ul class="nav nav-tabs" role="tablist">
+
+@foreach ($kelas as $key => $kls)
+
+<li class="nav-item">
+    <a class="nav-link {{ $loop->first ? 'active' : '' }}"
+       data-toggle="tab"
+       href="#content-{{ $key }}">
+
+        {{ $kls->kd_kelas }}
+
+    </a>
+</li>
+
+@endforeach
+
+</ul>
+
+<div class="tab-content">
+
+@foreach ($kelas as $key => $kls)
+
+<div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}"
+     id="content-{{ $key }}">
+
+<hr>
+
+<h5>
+    {{ auth()->user()->mapels->find($kls->pivot->mapel_id)->nm_mapel ?? '' }}
+</h5>
+
+<hr>
+
+<a href="{{ route('laporan.nilai.export_excel', [$kls->id, $kls->pivot->mapel_id ?? '-']) }}"
+   class="btn btn-success mb-3">
+
+    <i class="fas fa-file-excel"></i>
+    Export Excel
+
+</a>
+
+<div class="table-responsive">
+
+<table class="table table-bordered">
+
+<thead>
+
+<tr>
+    <th rowspan="2">No Induk</th>
+
+    <th rowspan="2">Nama Siswa</th>
+
+    <th colspan="3">
+        SUMATIF
+    </th>
+
+    <th rowspan="2">
+        NA Sumatif
+    </th>
+
+    <th rowspan="2">
+        PSTS
+    </th>
+
+    <th rowspan="2">
+        PSAT
+    </th>
+
+    <th rowspan="2">
+        NR
+    </th>
+</tr>
+
+<tr>
+    <th>S1</th>
+    <th>S2</th>
+    <th>S3</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+@foreach ($siswa as $sw)
+
+@if ($sw->kelas_id == $kls->id)
+
+@php
+
+$rapor = \App\Models\NilaiRapor::query()
+    ->where('siswa_id', $sw->id)
+    ->where('kelas_id', $kls->id)
+    ->where('mapel_id', $kls->pivot->mapel_id)
+    ->first();
+
+$s1 = $rapor->sumatif1 ?? 0;
+$s2 = $rapor->sumatif2 ?? 0;
+$s3 = $rapor->sumatif3 ?? 0;
+
+$psts = $rapor->psts ?? 0;
+$psat = $rapor->psat ?? 0;
+
+/*
+|--------------------------------------------------------------------------
+| Perhitungan
+|--------------------------------------------------------------------------
+|
+| NA Sumatif = (S1+S2+S3)/3
+|
+| NR = (NA Sumatif × 25%)
+|    + (PSTS × 30%)
+|    + (PSAT × 45%)
+|
+*/
+
+/*
+|--------------------------------------------------------------------------
+| Hitung NA Sumatif
+|--------------------------------------------------------------------------
+| Hanya menghitung nilai yang sudah diisi (>0)
+*/
+
+/*
+|--------------------------------------------------------------------------
+| Hitung Nilai Sumatif
+|--------------------------------------------------------------------------
+| Hanya menghitung nilai yang sudah diinput
+*/
+
+$nilai = array_filter([$s1, $s2, $s3], function ($v) {
+    return $v > 0;
+});
+
+$na_sumatif = count($nilai)
+    ? array_sum($nilai) / count($nilai)
+    : 0;
+
+/*
+|--------------------------------------------------------------------------
+| Hitung Nilai Rapor
+|--------------------------------------------------------------------------
+| Nilai rapor baru dihitung jika PSTS & PSAT sudah diinput
+*/
+
+if ($psts > 0 && $psat > 0) {
+
+    $nr =
+        ($na_sumatif * 0.25)
+        + ($psts * 0.30)
+        + ($psat * 0.45);
+
+} else {
+
+    $nr = 0;
+
+}
+
+@endphp
+
+<tr>
+
+    <td class="text-center">
+        {{ $sw->nis }}
+    </td>
+
+    <td>
+        {{ $sw->nama }}
+    </td>
+
+    <td class="text-center">
+        {{ $s1 }}
+    </td>
+
+    <td class="text-center">
+        {{ $s2 }}
+    </td>
+
+    <td class="text-center">
+        {{ $s3 }}
+    </td>
+
+    <td class="text-center">
+        {{ number_format($na_sumatif, 0) }}
+    </td>
+
+    <td class="text-center">
+        {{ $psts }}
+    </td>
+
+    <td class="text-center">
+        {{ $psat }}
+    </td>
+
+    <td class="text-center font-weight-bold">
+        {{ number_format($nr, 0) }}
+    </td>
+
+</tr>
+
+@endif
+
+@endforeach
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+@endforeach
+
+</div>
+
+</div>
+</div>
 
 </x-app-layouts>

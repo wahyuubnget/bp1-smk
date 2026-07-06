@@ -15,14 +15,19 @@ class JadwalResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->id,
-            'hari' => $this->hari,
-            'kelas' => $this->kelas->kd_kelas,
-            'guru' => $this->guru->nama,
-            'mapel' => $this->mapel->nm_mapel,
-            'sks' => $this->mapel->sks,
-            'jam_masuk' => $this->jam_masuk,
-            'jam_keluar' => $this->jam_keluar,
-        ];
+    'id' => $this->id,
+    'hari' => $this->hari,
+
+    'kelas' => $this->kelas->kd_kelas ?? '-',
+
+    'guru' => $this->guru->nama ?? '-',
+
+    'mapel' => $this->mapel->nm_mapel ?? '-',
+
+    'sks' => $this->mapel->sks ?? '-',
+
+    'jam_masuk' => $this->jam_masuk,
+    'jam_keluar' => $this->jam_keluar,
+];
     }
 }

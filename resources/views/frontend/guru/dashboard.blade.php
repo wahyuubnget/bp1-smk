@@ -1,129 +1,383 @@
 <x-app-layouts title="Dashboard">
-    <div class="row">
-        <div class="col-12 col-md-5">
-            <div class="card">
-                <div class="card-header">
-                    <h6 class="text-muted">Info</h6>
-                </div>
-                <div class="card-body">
-                    <div class="d-flex justify-content-center">
-                        <img src="{{ auth()->user()->foto == 'default.png' ? auth()->user()->pictureDefault : auth()->user()->picture }}"
-                            alt="{{ auth()->user()->nama }}" style="width: 10em" class="img-fluid rounded mb-3">
-                    </div>
 
-                    <div class="list-group">
-                        <a href="#" class="list-group-item list-group-item-action">
-                            <div class="d-flex justify-content-center">
-                                <h6 class="mb-1">Panduan Penggunaan</h6>
-                            </div>
-                        </a>
-                        <a href="https://www.youtube.com/watch?v=37AFCKgYRZQ" target="_blank" class="list-group-item list-group-item-action">
-                            <div class="d-flex justify-content-between">
-                                <h6 class="mb-1"><img width="36" height="36" alt="GitHub Logomark" class="height-auto" src="https://cdn3.iconfinder.com/data/icons/2018-social-media-logotypes/1000/2018_social_media_popular_app_logo_youtube-512.png"></h6>
-                                <h6 class="mb-1">Youtube</h6>
-                            </div>
-                        </a>
-                        <a href="https://github.com/fadlieFerdiyansah/web-elearning" target="_blank" class="list-group-item list-group-item-action">
-                            <div class="d-flex justify-content-between">
-                                <h6 class="mb-1"><img width="40" height="40" alt="GitHub Logomark" class="height-auto" src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"></h6>
-                                <h6 class="mb-1 mt-2">Github</h6>
-                            </div>
-                        </a>
-                    </div>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    color: #1e293b;
+    background: #f1f5f9;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+.header-sekolah{
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    text-align: center;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+}
+
+.header-sekolah h5{
+    font-weight:700;
+    font-size:20px;
+    margin-bottom:5px;
+}
+
+.header-sekolah small{
+    font-size:14px;
+    opacity: 0.9;
+}
+
+/* =========================================================
+   CARD
+========================================================= */
+.custom-card{
+    background: #1e293b;
+    border-radius:14px;
+    border: 1px solid rgba(255,255,255,0.05);
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+    transition:0.25s;
+    overflow: hidden;
+}
+
+.custom-card:hover{
+    transform: translateY(-4px);
+    box-shadow:0 12px 28px rgba(0,0,0,0.15);
+}
+
+.custom-card .card-header{
+    background: transparent;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    padding: 16px 20px;
+}
+
+.custom-card .card-header h6{
+    color:#e2e8f0;
+    margin:0;
+    font-weight:600;
+}
+
+.custom-card .card-body{
+    color:#e2e8f0;
+}
+
+/* =========================================================
+   PROFILE
+========================================================= */
+.profile-img{
+    border:4px solid rgba(255,255,255,0.2);
+    object-fit: cover;
+}
+
+/* =========================================================
+   FORM
+========================================================= */
+.form-control{
+    background:#0f172a !important;
+    border:1px solid rgba(255,255,255,0.08) !important;
+    color:#e2e8f0 !important;
+    border-radius:10px;
+    padding:10px 14px;
+}
+
+.form-control:focus{
+    box-shadow:none !important;
+    border-color:#3b82f6 !important;
+}
+
+.form-control::placeholder{
+    color:#94a3b8;
+}
+
+/* =========================================================
+   BUTTON
+========================================================= */
+.btn-modern{
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-weight:500;
+    transition:0.2s;
+}
+
+.btn-modern:hover{
+    background:#1d4ed8;
+    color:white;
+}
+
+/* =========================================================
+   TABLE MODERN
+========================================================= */
+.table-wrapper{
+    overflow-x:auto;
+}
+
+.table-custom{
+    width:100%;
+    min-width:700px;
+    border-collapse:collapse;
+}
+
+/* header */
+.table-custom thead{
+    background:#0f172a;
+}
+
+.table-custom th{
+    color:#94a3b8;
+    font-weight:600;
+    padding:14px;
+    text-align:left;
+    font-size:14px;
+}
+
+/* isi */
+.table-custom td{
+    padding:14px;
+    color:#e2e8f0;
+    font-size:14px;
+}
+
+/* kolom */
+.table-custom th:nth-child(1),
+.table-custom td:nth-child(1){
+    width:70px;
+    text-align:center;
+}
+
+.table-custom th:nth-child(2),
+.table-custom td:nth-child(2){
+    min-width:180px;
+}
+
+.table-custom th:nth-child(3),
+.table-custom td:nth-child(3){
+    min-width:300px;
+}
+
+/* hover */
+.table-custom tbody tr:hover{
+    background:rgba(255,255,255,0.04);
+}
+
+/* zebra */
+.table-custom tbody tr:nth-child(even){
+    background:rgba(255,255,255,0.02);
+}
+
+/* text */
+.text-muted-custom{
+    color:#94a3b8;
+}
+
+.info-label{
+    color:#94a3b8;
+}
+
+hr{
+    border-color: rgba(255,255,255,0.08);
+}
+</style>
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+    <div class="header-sekolah">
+        <h5>SMK BINA PATRIA 1 SUKOHARJO</h5>
+        <small>
+            Tahun Pelajaran {{ date('Y') }}/{{ date('Y')+1 }} - Semester Genap
+        </small>
+    </div>
+
+    <div class="row">
+
+        <!-- INFO -->
+        <div class="col-md-4 mb-3">
+            <div class="card custom-card h-100">
+                <div class="card-header">
+                    <h6>Info Guru</h6>
+                </div>
+
+                <div class="card-body text-center">
+
+                    <img src="{{ auth()->user()->foto == 'default.png' ? auth()->user()->pictureDefault : auth()->user()->picture }}"
+                        class="rounded-circle profile-img mb-3"
+                        width="110"
+                        height="110">
+
+                    <h5 class="mb-1">{{ auth()->user()->nama }}</h5>
+
+                    <small class="text-muted-custom">
+                        {{ auth()->user()->email }}
+                    </small>
+
+                    <hr>
+
+                    <p class="mb-0">
+                        <b>Status :</b> Guru
+                    </p>
+
                 </div>
             </div>
         </div>
-        <div class="col">
-            <div class="card">
+
+        <!-- PROFILE -->
+        <div class="col-md-8 mb-3">
+            <div class="card custom-card">
                 <div class="card-header">
-                    <h6 class="text-muted">Profile</h6>
+                    <h6>Profile</h6>
                 </div>
+
                 <div class="card-body">
+
                     <x-alert />
 
-                    <div class="table-responsive">
-                        <form action="{{ route('dashboard.guru_updateProfile') }}" method="post">
-                            @csrf
-                            <table class="table">
-                                <tr>
-                                    <td style="width: 150px !important">NIP</td>
-                                    <td>:</td>
-                                    <td>{{ auth()->user()->nip }}</td>
-                                </tr>
-                                <tr>
-                                    <td>Nama</td>
-                                    <td>:</td>
-                                    <td>{{ auth()->user()->nama }}</td>
-                                </tr>
-                                <tr>
-                                    <td>Email</td>
-                                    <td>:</td>
-                                    <td>
-                                        {{ auth()->user()->email }}
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Password saat ini</td>
-                                    <td>:</td>
-                                    <td>
-                                        <input type="password" name="password_saat_ini"
-                                            class="form-control @error('password_saat_ini') is-invalid @enderror"
-                                            placeholder="masukan password saat ini" required>
-                                        @error('password_saat_ini')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                        @enderror
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Password Baru</td>
-                                    <td>:</td>
-                                    <td>
-                                        <input type="password" name="password"
-                                            class="form-control @error('password') is-invalid @enderror"
-                                            placeholder="masukan password baru" required>
-                                        @error('password')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                        @enderror
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Konfirmasi Password Baru</td>
-                                    <td>:</td>
-                                    <td>
-                                        <input id="password-confirm" type="password" class="form-control"
-                                            name="password_confirmation" placeholder="konfirmasi password baru"
-                                            autocomplete="new-password" required>
+                    <form action="{{ route('dashboard.guru_updateProfile') }}" method="post">
+                        @csrf
 
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Mengajar</td>
-                                    <td>:</td>
-                                    <td>
+                        <div class="row mb-3">
+                            <div class="col-md-3 info-label">NIP</div>
+                            <div class="col-md-1 info-label">:</div>
+                            <div class="col-md-8">{{ auth()->user()->nip }}</div>
+                        </div>
 
-                                        <ul class="list-group">
-                                            @foreach (auth()->user()->kelas as $mengajar)
-                                            <li class="list-group-item">
-                                                {{ $mengajar->kd_kelas }} - {{
-                                                auth()->user()->mapels->find($mengajar->pivot->mapel_id)->nm_mapel ??
-                                                '' }}
-                                            </li>
-                                            @endforeach
-                                        </ul>
-                                    </td>
-                                </tr>
-                            </table>
-                            <div class="d-flex justify-content-start">
-                                <button type="submit" class="btn btn-primary">Simpan perubahan</button>
+                        <div class="row mb-3">
+                            <div class="col-md-3 info-label">Nama</div>
+                            <div class="col-md-1 info-label">:</div>
+                            <div class="col-md-8">{{ auth()->user()->nama }}</div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3 info-label">Email</div>
+                            <div class="col-md-1 info-label">:</div>
+                            <div class="col-md-8">{{ auth()->user()->email }}</div>
+                        </div>
+
+                        <hr>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3 info-label">
+                                Password saat ini
                             </div>
-                        </form>
-                    </div>
+
+                            <div class="col-md-9">
+                                <input type="password"
+                                    name="password_saat_ini"
+                                    class="form-control"
+                                    placeholder="Masukan password saat ini"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3 info-label">
+                                Password Baru
+                            </div>
+
+                            <div class="col-md-9">
+                                <input type="password"
+                                    name="password"
+                                    class="form-control"
+                                    placeholder="Masukan password baru"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-3 info-label">
+                                Konfirmasi Password
+                            </div>
+
+                            <div class="col-md-9">
+                                <input type="password"
+                                    name="password_confirmation"
+                                    class="form-control"
+                                    placeholder="Konfirmasi password baru"
+                                    required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-modern">
+                            Simpan Perubahan
+                        </button>
+
+                    </form>
+
                 </div>
             </div>
         </div>
+
+        <!-- DATA MENGAJAR -->
+        <div class="col-12">
+            <div class="card custom-card">
+                
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6>Data Mengajar</h6>
+
+                    <span class="text-muted-custom" style="font-size:13px;">
+                        Total :
+                        {{ auth()->user()->kelas->count() }} Kelas
+                    </span>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="table-wrapper">
+
+                        <table class="table-custom">
+
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Kelas</th>
+                                    <th>Mata Pelajaran</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @forelse (auth()->user()->kelas as $index => $mengajar)
+                                <tr>
+
+                                    <td>
+                                        {{ $index + 1 }}
+                                    </td>
+
+                                    <td>
+                                        {{ $mengajar->kd_kelas }}
+                                    </td>
+
+                                    <td>
+                                        {{ auth()->user()->mapels->find($mengajar->pivot->mapel_id)->nm_mapel ?? '-' }}
+                                    </td>
+
+                                </tr>
+                                @empty
+
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted-custom">
+                                        Belum ada data mengajar
+                                    </td>
+                                </tr>
+
+                                @endforelse
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
     </div>
+</div>
+
 </x-app-layouts>

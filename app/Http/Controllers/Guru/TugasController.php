@@ -68,11 +68,17 @@ class TugasController extends Controller
     }
 
     public function show(Tugas $tugas)
-    {
-        $tugasSiswa = Tugas::with('siswa')->where('parent', '!=', 0)->whereParent($tugas->id)->latest()->paginate(10);
-        $siswa = siswa::where('kelas_id', $tugas->kelas->id)->get();
-        return view('frontend.guru.tugas.show', compact('tugas', 'tugassiswa','siswa'));
-    }
+{
+    $tugasSiswa = Tugas::with('siswa')
+        ->where('parent', '!=', 0)
+        ->whereParent($tugas->id)
+        ->latest()
+        ->paginate(10);
+
+    $siswa = Siswa::where('kelas_id', $tugas->kelas->id)->get();
+
+    return view('frontend.guru.tugas.show', compact('tugas', 'tugasSiswa', 'siswa'));
+}
 
     public function destroy(Tugas $tugas)
     {

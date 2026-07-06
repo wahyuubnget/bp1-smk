@@ -14,7 +14,10 @@ class SiswaController extends Controller
     public function index(Request $request)
     {
         if($request->wantsJson()){
-            return DataTables::of(Siswa::query()->latest()->with('jurusan','kelas'))
+            return DataTables::of(Siswa::with('jurusan','kelas')->latest())
+    ->addColumn('jurusan_nama', function($siswa){
+        return $siswa->jurusan->nama ?? '-';
+    })
             ->addColumn('action', function ($siswa) {
                 $button = '
                         <div class="dropdown d-inline">

@@ -2460,7 +2460,7 @@ function Create(props) {
               className: "form-group",
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("label", {
                 htmlFor: "matkul",
-                children: "Matakuliah"
+                children: "Matapelajaran"
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("select", {
                 value: matkulId,
                 onChange: getMatkulId,
@@ -2469,7 +2469,7 @@ function Create(props) {
                 className: "form-control",
                 children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("option", {
                   value: null,
-                  children: "Pilih Matakuliah"
+                  children: "Pilih Matapelajaran"
                 }), matkuls.map(function (matkul) {
                   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("option", {
                     value: matkul.id,
@@ -2942,7 +2942,7 @@ function Edit(props) {
               className: "form-group",
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("label", {
                 htmlFor: "matkul",
-                children: "Matakuliah"
+                children: "Matapelajaran"
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("select", {
                 value: matkulId,
                 onChange: getMatkulId,
@@ -2951,7 +2951,7 @@ function Edit(props) {
                 className: "form-control",
                 children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("option", {
                   value: null,
-                  children: "Pilih Matakuliah"
+                  children: "Pilih Matapelajaran"
                 }), matkuls.map(function (matkul) {
                   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("option", {
                     value: matkul.id,

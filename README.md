@@ -4,11 +4,11 @@
         <h5>Autentikasi</h5>
     </li>
     <ul>
-        <li>Login mahasiswa, dosen dan admin</li>
+        <li>Login siswa, guru dan admin</li>
         <li>Lupa password</li>
     </ul>
     <li>
-        <h5>Mahasiswa</h5>
+        <h5>Siswa</h5>
     </li>
     <ul>
         <li>absen sesuai waktu yang ditentukan</li>
@@ -16,24 +16,24 @@
         <li>Submit Tugas</li>
     </ul>
     <li>
-        <h5>Dosen</h5>
+        <h5>Guru</h5>
     </li>
     <ul>
-        <li> Membuat Absensi untuk mahasiswa</li>
+        <li> Membuat Absensi untuk siswa</li>
         <li>Membuat Materi dan Tugas</li>
         <li>Input nilai</li>
-        <li>Export absensi dan nilai mahasiswa ke excel</li>
+        <li>Export absensi dan nilai siswa ke excel</li>
     </ul>
     <li><h5>Admin</h5></li>
     <ul>
-        <li>Manage dosen, mahasiswa, matakuliah, jadwal, kelas, fakultas</li>
+        <li>Manage guru, siswa, matapelajaran, jadwal, kelas, jurusan</li>
     </ul>
 </ul>
 
 <hr>
     <h1>Dukungan ❤️</h1>
     <p>Kamu bisa dukung saya dengan cara memberikan <b>star ⭐ / fork 🖇️</b> pada project ini</p>
-    <p>Atau kamu bisa donate melalui <a href="https://saweria.co/fadlieferdiyansah" target="_blank">Saweria</a></p>
+    <p>Atau kamu bisa donate melalui <a href=" target="_blank">Saweria</a></p>
     <p>Terimakasih atas dukungannya 😊</p>
 <hr>
 
@@ -44,7 +44,6 @@
 <p>Copy code dibawah, buka terminal lalu paste dan enter</p>
 
 ```
-git clone https://github.com/FadlieFerdiyansah/web-elearning.git
 ```
 
 <br>
@@ -121,13 +120,13 @@ git clone https://github.com/FadlieFerdiyansah/web-elearning.git
         <td>Admin</td>
     </tr>
     <tr>
-        <td>dosen@gmail.com</td>
+        <td>guru@gmail.com</td>
         <td>password</td>
         <td>Dosen</td>
     </tr>
     <tr>
-        <td>mahasiswa@gmail.com</td>
+        <td>siswa@gmail.com</td>
         <td>password</td>
-        <td>Mahasiswa</td>
+        <td>Siswa</td>
     </tr>
 </table>

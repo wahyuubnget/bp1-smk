@@ -11,8 +11,25 @@ class LaporanAbsensiController extends Controller
 {
     public function __invoke(Request $request)
     {
-        $kelas = Auth::user()->kelas;
-        $siswa = Siswa::with(['absens', 'absens.jadwal'])->whereIn('kelas_id', $kelas->pluck('id'))->orderBy('kelas_id', 'asc')->get();
-        return view('frontend.guru.laporan.absensi', compact('kelas', 'siswa'));
+        // ambil kelas yang dimiliki guru login
+        $kelas = Auth::user()->kelas ?? collect();
+
+        // ambil ID kelas biar query lebih ringan
+        $kelasIds = $kelas->pluck('id');
+
+        // ambil siswa + relasi absensi + jadwal
+        $siswa = Siswa::with([
+                'absens',
+                'absens.jadwal'
+            ])
+            ->whereIn('kelas_id', $kelasIds)
+            ->orderBy('kelas_id', 'asc')
+            ->orderBy('nama', 'asc')
+            ->get();
+
+        return view('frontend.guru.laporan.absensi', [
+            'kelas' => $kelas,
+            'siswa' => $siswa
+        ]);
     }
 }

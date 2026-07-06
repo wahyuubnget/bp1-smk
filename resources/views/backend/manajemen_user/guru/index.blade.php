@@ -1,49 +1,223 @@
 <x-app-layouts title="Users: Guru">
-    @push('styles')
-    {{-- dataTables --}}
-    <link rel="stylesheet" href="{{ asset('assets/bundles/datatables/datatables.min.css') }}">
-    <style>
-        div.dt-buttons {
-            position: relative;
-            /* float: left; */
-            /* float: right; */
-        }
+   @push('styles')
+<style>
 
-        button#btn_delete {
-            /* width: 120px; */
-            /* position: relative; */
-            height: 34px;
-            float: left;
-            box-shadow: none;
-        }
-        .dt-buttons{
-            /* float: inline-end; */
-            float: left;
-            /* background: skyblue; */
-            
-        }
-        .dataTables_length{
-            /* background: saddlebrown; */
-            margin-top: 50px;
-            margin-left: -430px;
-            float: left;
-            /* display: none; */
-        }
+/* =========================
+   TABLE FORCE DARK
+========================= */
 
-        @media (max-width: 1400px) {
-            button#btn_delete {
-                margin-bottom: 5px;
-                float: left;
-            }
-            
-            .dataTables_length{
-                margin-top: 10px;
-                margin-left: 0;
-                float: left;
-            }
-        }
-    </style>
-    @endpush
+.table{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+    border-collapse:collapse !important;
+}
+
+.table thead th{
+    background:#0f172a !important;
+    color:#ffffff !important;
+    text-align:center !important;
+    vertical-align:middle !important;
+    border:1px solid rgba(255,255,255,.08) !important;
+}
+
+.table tbody td{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+    vertical-align:middle !important;
+    border:1px solid rgba(255,255,255,.08) !important;
+}
+
+/* Hover */
+
+.table tbody tr:hover td{
+    background:#2b3650 !important;
+}
+
+/* Paksa semua kolom sama */
+
+.table tbody td:nth-child(1),
+.table tbody td:nth-child(2),
+.table tbody td:nth-child(3),
+.table tbody td:nth-child(4){
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+}
+
+/* Header */
+
+.table thead th:nth-child(1),
+.table thead th:nth-child(2),
+.table thead th:nth-child(3),
+.table thead th:nth-child(4){
+    background:#0f172a !important;
+    color:#ffffff !important;
+}
+
+/* Hilangkan warna bawaan template */
+
+.table-striped tbody tr:nth-of-type(odd) td,
+.table-striped tbody tr:nth-of-type(even) td,
+.table-bordered td,
+.table-bordered th,
+.table-hover tbody tr:hover td,
+.bg-white,
+.table-light,
+.thead-light{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+}
+
+/* Paksa semua isi td */
+
+.table td *,
+.table th *{
+    color:inherit !important;
+}
+
+/* Input */
+
+.form-control{
+    min-width:90px;
+    background:#0f172a !important;
+    color:#ffffff !important;
+    border:1px solid #475569 !important;
+}
+
+.form-control:focus{
+    background:#0f172a !important;
+    color:#ffffff !important;
+    border-color:#60a5fa !important;
+    box-shadow:none !important;
+}
+
+.nav-tabs .nav-link.active{
+    font-weight:bold;
+}
+/*====================================================
+=            DATATABLE MODERN DARK STYLE             =
+====================================================*/
+
+.dataTables_wrapper{
+    color:#e2e8f0 !important;
+}
+
+/* Baris atas */
+
+.dataTables_wrapper .dt-buttons,
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter{
+    display:inline-flex;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+/* Delete */
+
+#btn_delete{
+    margin-right:12px;
+    margin-bottom:18px;
+    padding:8px 16px;
+    border-radius:8px;
+    font-weight:600;
+}
+
+/* Export */
+
+.dt-buttons{
+    margin-right:20px;
+}
+
+.dt-button{
+    border:none !important;
+    border-radius:8px !important;
+    padding:7px 15px !important;
+    margin-right:6px !important;
+    color:#fff !important;
+    font-weight:600;
+}
+
+/* Show */
+
+.dataTables_length{
+    margin-right:25px;
+}
+
+.dataTables_length label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#fff;
+    font-weight:600;
+}
+
+.dataTables_length select{
+    width:80px;
+    height:40px;
+    background:#111827 !important;
+    color:#fff !important;
+    border:1px solid #475569;
+    border-radius:8px;
+}
+
+/* Search */
+
+.dataTables_filter{
+    float:right !important;
+}
+
+.dataTables_filter label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#fff;
+    font-weight:600;
+}
+
+.dataTables_filter input{
+    width:220px;
+    height:40px;
+    background:#111827 !important;
+    color:#fff !important;
+    border:1px solid #475569;
+    border-radius:8px;
+    padding:0 12px;
+}
+
+/* Info */
+
+.dataTables_info{
+    margin-top:15px;
+    color:#cbd5e1 !important;
+}
+
+/* Pagination */
+
+.dataTables_paginate{
+    margin-top:15px;
+}
+
+.dataTables_paginate .paginate_button{
+    border-radius:8px !important;
+}
+
+/* Responsive */
+
+@media(max-width:992px){
+
+.dataTables_wrapper .dt-buttons,
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter{
+    display:block;
+    margin-bottom:15px;
+}
+
+.dataTables_filter{
+    float:none !important;
+}
+
+}
+</style>
+@endpush
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -60,11 +234,11 @@
                         <table class="table table-hover" id="table-1">
                             <thead>
                                 <tr>
-                                    <th>#</th>
+                                    <th>No</th>
                                     <th>Foto</th>
                                     <th>NIP</th>
                                     <th>Nama</th>
-                                    <th>Matapelajran</th>
+                                    <th>Matapelajaran</th>
                                     <th>Kelas</th>
                                     <th>Tanggal Daftar</th>
                                     <th>Action</th>
@@ -158,7 +332,7 @@
                         },
                         { data: 'nip'},
                         { data: 'nama'},
-                        { data: 'matkuls', searchable: true},
+                        { data: 'mapels', searchable: true},
                         { data: 'kelas' },
                         { data: 'created_at', searchable:true },
                         { data: 'action', orderable: false, searchable: false},

@@ -7,6 +7,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
+use App\Models\NilaiRapor;
 
 class Siswa extends Authenticatable
 {
@@ -92,6 +93,11 @@ class Siswa extends Authenticatable
         return $this->hasManyThrough(Nilai::class, Tugas::class);
     }
 
+    public function nilaiRapor()
+{
+    return $this->hasMany(NilaiRapor::class, 'siswa_id');
+}
+
     /*
     |--------------------------------------------------------------------------
     | CUSTOM LOGIC
@@ -101,19 +107,17 @@ class Siswa extends Authenticatable
     public function siswaAbsenHariIni()
     {
         return $this->hasOne(Absen::class)
-            ->whereNotNull('siswa_id')
-            ->where('parent', '!=', 0)
-            ->where('status', 1)
-            ->whereDate('created_at', now()->toDateString());
+        ->whereNotNull('siswa_id')
+        ->where('parent', '!=', 0)
+        ->whereDate('created_at', now()->toDateString());
     }
 
     public function isAbsen($jadwalId)
     {
         return $this->absens()
-            ->whereNotNull('siswa_id')
-            ->where('parent', '!=', 0)
-            ->where('status', 1)
-            ->where('jadwal_id', $jadwalId)
-            ->whereDate('created_at', now()->toDateString());
+        ->whereNotNull('siswa_id')
+        ->where('parent', '!=', 0)
+        ->where('jadwal_id', $jadwalId)
+        ->whereDate('created_at', now()->toDateString());
     }
 }

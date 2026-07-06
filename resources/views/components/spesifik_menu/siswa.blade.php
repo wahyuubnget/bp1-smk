@@ -1,11 +1,27 @@
-@can('jadwal pelajaran')
+@if(auth('siswa')->check())
+
     @include('components.spesifik_menu.partials.menu',[
         'icon' => 'calendar',
         'parentName' => 'Jadwal',
-        // 'nameRoute' => ['jadwalPelajaran','jadwalPengganti'],
         'nameRoute' => ['jadwalPelajaran'],
         'countChild' => 1,
-        // 'childName' => ['Jadwal Pelajaran','Jadwal Pengganti'],
         'childName' => ['Jadwal Pelajaran'],
-        ])
-@endcan
+    ])
+
+    @include('components.spesifik_menu.partials.menu',[
+        'icon' => 'award',
+        'parentName' => 'Nilai',
+        'nameRoute' => ['siswa.nilai'],
+        'countChild' => 1,
+        'childName' => ['Nilai Siswa'],
+    ])
+
+    @include('components.spesifik_menu.partials.menu',[
+        'icon' => 'file-text',
+        'parentName' => 'Rapor',
+        'nameRoute' => ['siswa.rapor'],
+        'countChild' => 1,
+        'childName' => ['Rapor Semester'],
+    ])
+
+@endif

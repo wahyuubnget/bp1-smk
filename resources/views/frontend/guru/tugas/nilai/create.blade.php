@@ -1,23 +1,23 @@
 <x-app-layouts title="Tanggapi">
     <div class="card">
         <div class="card-header">
-            <h4 class="text-uppercase">Tanggapi hasil tugas mahasiswa</h4>
+            <h4 class="text-uppercase">Tanggapi hasil tugas siswa</h4>
         </div>
         <div class="card-body col-md-8 col-sm">
             <form action="{{ route('nilai.store', $tugas) }}" method="post">
                 @csrf
 
-                <label class="text-uppercase text-muted"><b>mahasiswa</b> <hr></label>
+                <label class="text-uppercase text-muted"><b>siswa</b> <hr></label>
 
                 <div class="row d-flex justify-content-between">
                     <div class="col-md-5">
-                        <x-input type="text" attr="nama" value="{{ $tugas->mahasiswa->nama }}" label="Nama" readonly/>
+                        <x-input type="text" attr="nama" value="{{ $tugas->siswa->nama }}" label="Nama" readonly/>
                     </div>
                     <div class="col-sm-6 col-md-3">
-                        <x-input type="text" attr="nim" value="{{ $tugas->mahasiswa->nim }}" label="NIM" readonly/>
+                        <x-input type="text" attr="nim" value="{{ $tugas->siswa->nim }}" label="NIM" readonly/>
                     </div>
                     <div class="col-sm-6 col-md-4">
-                        <x-input type="text" attr="kelas" value="{{ $tugas->mahasiswa->kelas->kd_kelas }}" label="Kelas" readonly/>
+                        <x-input type="text" attr="kelas" value="{{ $tugas->siswa->kelas->kd_kelas }}" label="Kelas" readonly/>
                     </div>
                 </div>
 
@@ -38,9 +38,9 @@
                     </div>
                 </div>
 
-                <label class="text-uppercase text-muted"><b>nilai dan komentar dosen</b> <hr></label>
+                <label class="text-uppercase text-muted"><b>nilai dan komentar guru</b> <hr></label>
                 <x-input type="number" attr="nilai" label="Nilai" value="{{ old('nilai', $tugas->nilai->nilai ?? '') }}" placeholder="Masukan nilai"/>
-                <x-textarea attr="komentar_dosen" label="Komentar Dosen" placeholder="Berikan komentar...">{{ old('komentar_dosen', $tugas->nilai->komentar_dosen ?? '') }}</x-textarea>
+                <x-textarea attr="komentar_guru" label="Komentar Guru" placeholder="Berikan komentar...">{{ old('komentar_guru', $tugas->nilai->komentar_guru ?? '') }}</x-textarea>
                 
                 <x-button>Submit</x-button>
             </form>

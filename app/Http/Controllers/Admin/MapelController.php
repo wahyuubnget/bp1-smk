@@ -45,7 +45,7 @@ class MapelController extends Controller
 
         $mapel = Mapel::create($attr);
 
-        return redirect(route('mapels.index'))->with('success', "Berhasil membuat matakuliah : $mapel->nm_mapel");
+        return redirect(route('mapels.index'))->with('success', "Berhasil membuat matapelajaran : $mapel->nm_mapel");
     }
 
     public function edit(Mapel $mapel)
@@ -74,6 +74,6 @@ class MapelController extends Controller
     {
         $mapel->delete();
 
-        return back()->with('success', "Berhasil delete matakuliah : $mapel->nm_mapel");
+        return back()->with('success', "Berhasil delete matapelajaran : $mapel->nm_mapel");
     }
 }

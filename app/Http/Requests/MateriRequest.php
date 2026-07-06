@@ -27,12 +27,12 @@ class MateriRequest extends FormRequest
         if(request('tipe') == 'pdf'){
             if (request()->routeIs('materis.update',encrypt($this->materiId))) {
                 if (request('file_or_link')) {
-                    $condition = 'file|mimes:pdf|max:1000'; 
+                    $condition = 'file|mimes:pdf|max:10240'; 
                 }else{
                     $condition = '';
                 }
             }else{
-                $condition = 'file|mimes:pdf|max:1000';
+                $condition = 'file|mimes:pdf|max:10240';
             }
         }else{
             $condition = 'required';

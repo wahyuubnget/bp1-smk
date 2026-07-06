@@ -1,107 +1,226 @@
 <x-app-layouts title="Seluruh absensi siswa">
-    @push('styles')
-        <style>
-            td:nth-child(1) {
-              width: 8em;
-              min-width: 23em;
-              /* max-width: 33em; */
-              word-break: break-all;
-            }
-        </style>
-    @endpush
-    <div class="card">
-        <div class="card-header">
-            {{-- <a href="{{ route('materis.create', encrypt($jadwal->id)) }}" class="btn btn-sm btn-dark"><i
-                    class="fas fa-plus"></i> Tambah materi</a> --}}
-        </div>
-        <div class="card-body">
-            <ul class="nav nav-tabs" id="myTab" role="tablist">
-              {{-- List Tab --}}
-              @foreach ($kelas as $key => $kls)
-                <li class="nav-item">
-                    <a class="nav-link{{ $loop->index == 0 ? ' active' : '' }}" data-toggle="tab" href="#content-{{ $key }}" role="tab"
-                        aria-controls="{{ $kls->kd_kelas }}" aria-selected="true">{{ $kls->kd_kelas }}</a>
-                </li> 
-              @endforeach
-              {{-- End List Tab --}}
-            </ul>
-  
-            <div class="tab-content" id="myTabContent">
-  
-                {{-- Tab pane --}}
-                @foreach ($kelas as $key => $kls)
-                  <div class="tab-pane fade{{ $loop->index == 0 ? ' show active' : '' }}" id="content-{{ $key }}" role="tabpanel" aria-labelledby="{{ $kls->kd_kelas }}-tab">
-                    <hr>
-                      <h5>{{ auth()->user()->mapels->find($kls->pivot->mapel_id)->nm_mapel ?? '' }}</h5>
-                    <hr>
-                      <a href="{{ route('laporan.absensi.export_excel', [$kls->id, $kls->pivot->mapel_id ?? '-']) }}" class="btn btn-success btn-md mb-3"><i class="fas fa-file-excel"></i> Export Excel</a>
-                    <div class="table-responsive">
-                      <table border="0px" class="table">
-                          <thead>
-                              <tr>
-                                <td class="bg-secondary text-center font-weight-bold">SISWA</td>
-                                @for ($i = 1; $i <= 16; $i++)
-                                  <td class="text-center bg-secondary font-weight-bold">P {{ $i }}</td>
-                                @endfor
-                              </tr>
-                              @foreach ($siswa as $key => $sw)
-                                  <tr>
-                                    @if ($sw->kelas_id == $kls->id)
-                                        <td style="background:{{ $key % 2 == 0 ? '#6FB2D2' : '' }}; border: 1px solid; border-color: #3A5BA0">
-                                          <li class="media">
-                                              <img alt="image" class="mr-3 rounded-circle" width="50"
-                                                  src="{{ $sw->foto == 'default.png' ?  $sw->pictureDefault : $sw->picture }}">
-                                              <div class="media-body">
-                                                  <div class="media-title">{{ $sw->nama }}</div>
-                                                  <div class="text-job">{{ $sw->nim }}</div>
-                                              </div>
-                                          </li>  
-                                        </td>
-                                      @if ($sw->kelas_id == $kls->id)
-                                        @for ($i = 1; $i <= 16; $i++)
-                                          <td style="background:{{ $key % 2 == 0 ? '#6FB2D2' : '' }}; text-align: center; font-size: 18px; font-weight: bold; border: 1px solid; border-color: #3A5BA0">
-                                            @foreach($sw->absens as $absen)
-                                                @if ($absen->pertemuan == $i && $kls->pivot->mapel_id == $absen->jadwal->mapel_id)
-                                                {{ $absen->status ? '✓' : '-' }}
-                                                @endif
-                                            @endforeach
-                                          </td>
-                                        @endfor
-                                      @endif
-                                    @endif
-                                  </tr>
-                              @endforeach
-                          </thead>
-                          <tbody>
-                          </tbody>
-                      </table>
-                    </div>
-                  </div>
-                @endforeach
-                {{-- End Tab Pane --}}
-  
-            </div>
-        </div>
-    </div>
-  
-    {{-- @push('lastScripts')
-        <script>
-            $(document).ready(function () {
-                // when klik tab parsing data mapel to controller
-                $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-                    var kelas = $(e.target).text();
-                    $.ajax({
-                        url: "{{ route('laporan.absensi') }}",
-                        type: "GET",
-                        data: {
-                            mapel: kelas
-                        },
-                        success: function (data) {
-                            $('tbody').html(data);
-                        }
-                    });
-                });
-            })
-        </script>
-    @endpush --}}
-  </x-app-layouts>
+
+@push('styles')
+<style>
+td:nth-child(1){
+    width:8em;
+    min-width:23em;
+    word-break:break-all;
+}
+
+/* ================= STATUS STYLE ================= */
+.status-badge{
+    cursor:pointer;
+    display:inline-block;
+    min-width:35px;
+    text-align:center;
+    font-weight:bold;
+    padding:6px 10px;
+    border-radius:6px;
+}
+
+/* H = Hijau */
+.status-H{
+    background:#28a745;
+    color:white;
+}
+
+/* I = Kuning */
+.status-I{
+    background:#ffc107;
+    color:black;
+}
+
+/* A = Merah */
+.status-A{
+    background:#dc3545;
+    color:white;
+}
+
+/* kosong */
+.status--{
+    background:#6c757d;
+    color:white;
+}
+</style>
+@endpush
+
+<div class="card">
+<div class="card-body">
+
+{{-- TAB KELAS --}}
+<ul class="nav nav-tabs" role="tablist">
+
+@foreach ($kelas as $key => $kls)
+<li class="nav-item">
+<a class="nav-link {{ $loop->first ? 'active' : '' }}"
+data-toggle="tab"
+href="#content-{{ $key }}">
+{{ $kls->kd_kelas }}
+</a>
+</li>
+@endforeach
+
+</ul>
+
+<div class="tab-content">
+
+@foreach ($kelas as $key => $kls)
+
+<div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="content-{{ $key }}">
+
+<hr>
+
+<h5>
+{{ auth()->user()->mapels->find($kls->pivot->mapel_id)->nm_mapel ?? '' }}
+</h5>
+
+<hr>
+
+<a href="{{ route('laporan.absensi.export_excel', [$kls->id,$kls->pivot->mapel_id ?? '-']) }}"
+class="btn btn-success mb-3">
+<i class="fas fa-file-excel"></i> Export Excel
+</a>
+
+<div class="table-responsive">
+
+<table class="table table-bordered">
+
+<thead>
+<tr>
+<th class="bg-secondary text-white text-center">SISWA</th>
+
+@for ($i = 1; $i <= 16; $i++)
+<th class="bg-secondary text-white text-center">P {{ $i }}</th>
+@endfor
+
+</tr>
+</thead>
+
+<tbody>
+
+@foreach ($siswa as $key => $sw)
+
+@if ($sw->kelas_id == $kls->id)
+
+<tr>
+
+{{-- SISWA --}}
+<td style="background:{{ $key % 2 == 0 ? '#6FB2D2' : '' }}">
+
+<li class="media">
+
+<img class="mr-3 rounded-circle" width="50"
+src="{{ $sw->foto == 'default.png' ? $sw->pictureDefault : $sw->picture }}">
+
+<div class="media-body">
+<div class="media-title">{{ $sw->nama }}</div>
+<div class="text-job">{{ $sw->nim }}</div>
+</div>
+
+</li>
+
+</td>
+
+{{-- ABSENSI P1 - P16 --}}
+@for ($i = 1; $i <= 16; $i++)
+
+@php
+$status = '-';
+$absenId = null;
+
+foreach ($sw->absens as $absen) {
+    if (
+        $absen->pertemuan == $i &&
+        optional($absen->jadwal)->mapel_id == $kls->pivot->mapel_id
+    ) {
+        $status = $absen->status ?? '-';
+        $absenId = $absen->id;
+        break;
+    }
+}
+@endphp
+
+<td class="text-center font-weight-bold"
+style="background:{{ $key % 2 == 0 ? '#6FB2D2' : '' }}">
+
+@php
+$mapClass = [
+    'H' => 'status-H',
+    'I' => 'status-I',
+    'A' => 'status-A',
+    '-' => 'status--'
+];
+
+$cls = $mapClass[$status] ?? 'status--';
+@endphp
+
+<span class="status-badge {{ $cls }}"
+      data-id="{{ $absenId }}"
+      data-status="{{ $status }}">
+    {{ $status }}
+</span>
+
+</td>
+
+@endfor
+
+</tr>
+
+@endif
+
+@endforeach
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+@endforeach
+
+</div>
+
+</div>
+</div>
+
+{{-- AJAX CLICK UPDATE --}}
+@push('scripts')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+$(document).on('click', '.status-badge', function () {
+
+    let el = $(this);
+    let id = el.data('id');
+
+    if (!id) return;
+
+    $.ajax({
+        url: "/absensi/update-status",
+        type: "POST",
+        data: {
+            _token: "{{ csrf_token() }}",
+            id: id
+        },
+        success: function (res) {
+
+            let mapClass = ['status-H','status-I','status-A','status--'];
+
+            el.removeClass(mapClass.join(' '));
+
+            let newClass = 'status-' + res.status;
+
+            el.addClass(newClass);
+            el.text(res.status);
+
+        }
+    });
+
+});
+</script>
+@endpush
+
+</x-app-layouts>

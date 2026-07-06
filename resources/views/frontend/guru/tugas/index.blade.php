@@ -1,4 +1,103 @@
 <x-app-layouts>
+
+@push('styles')
+<style>
+
+/* =========================
+   TABLE FORCE DARK
+========================= */
+
+.table{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+    border-collapse:collapse !important;
+}
+
+.table thead th{
+    background:#0f172a !important;
+    color:#ffffff !important;
+    text-align:center !important;
+    vertical-align:middle !important;
+    border:1px solid rgba(255,255,255,.08) !important;
+}
+
+.table tbody td{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+    vertical-align:middle !important;
+    border:1px solid rgba(255,255,255,.08) !important;
+}
+
+/* Hover */
+
+.table tbody tr:hover td{
+    background:#2b3650 !important;
+}
+
+/* Paksa semua kolom sama */
+
+.table tbody td:nth-child(1),
+.table tbody td:nth-child(2),
+.table tbody td:nth-child(3),
+.table tbody td:nth-child(4){
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+}
+
+/* Header */
+
+.table thead th:nth-child(1),
+.table thead th:nth-child(2),
+.table thead th:nth-child(3),
+.table thead th:nth-child(4){
+    background:#0f172a !important;
+    color:#ffffff !important;
+}
+
+/* Hilangkan warna bawaan template */
+
+.table-striped tbody tr:nth-of-type(odd) td,
+.table-striped tbody tr:nth-of-type(even) td,
+.table-bordered td,
+.table-bordered th,
+.table-hover tbody tr:hover td,
+.bg-white,
+.table-light,
+.thead-light{
+    background:#1e293b !important;
+    color:#e2e8f0 !important;
+}
+
+/* Paksa semua isi td */
+
+.table td *,
+.table th *{
+    color:inherit !important;
+}
+
+/* Input */
+
+.form-control{
+    min-width:90px;
+    background:#0f172a !important;
+    color:#ffffff !important;
+    border:1px solid #475569 !important;
+}
+
+.form-control:focus{
+    background:#0f172a !important;
+    color:#ffffff !important;
+    border-color:#60a5fa !important;
+    box-shadow:none !important;
+}
+
+.nav-tabs .nav-link.active{
+    font-weight:bold;
+}
+
+</style>
+@endpush
+
     <div class="card">
         <div class="card-header">
             @if ($newtsPertemuan)
@@ -14,7 +113,7 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th>No</th>
                         <th>Judul</th>
                         <th>Pertemuan</th>
                         <th>Deskripsi</th>
