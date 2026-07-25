@@ -217,3 +217,7 @@
 </div>
 
 </x-app-layouts>
+
+
+
+C:\xampp81\php\php artisan serve

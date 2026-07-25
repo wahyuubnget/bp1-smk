@@ -51,36 +51,40 @@ class KelasController extends Controller
         ));
     }
 
-    public function absen()
-    {
-        $jadwal_id = decrypt(request('jadwal'));
-        $user = Auth::guard('siswa')->user();
+   public function absen()
+{
+    $jadwal_id = decrypt(request('jadwal'));
+    $user = Auth::guard('siswa')->user();
 
-        $absen = Absen::where('jadwal_id', $jadwal_id)
-            ->where('parent', 0)
-            ->latest()
-            ->first();
+    // Cari absensi yang dibuka guru hari ini
+    $absenGuru = Absen::where('jadwal_id', $jadwal_id)
+        ->where('parent', 0)
+        ->whereDate('created_at', today())
+        ->latest()
+        ->first();
 
-        $isAbsen = $user->isAbsen($jadwal_id)->first();
-
-        // ✅ CEK JIKA SUDAH ABSEN
-        if (!$isAbsen && $absen) {
-            Absen::updateOrCreate(
-                [
-                    'siswa_id' => $user->id,
-                    'parent' => $absen->id
-                ],
-                [
-                    'jadwal_id' => $jadwal_id,
-                    'pertemuan' => $absen->pertemuan,
-                    'parent' => $absen->id,
-                    'status' => true,
-                ]
-            );
-        }
-
-        return back();
+    if (!$absenGuru) {
+        return back()->with('error', 'Guru belum membuka absensi.');
     }
+
+    // Cari data absensi siswa yang sudah dibuat guru
+    $absenSiswa = Absen::where('parent', $absenGuru->id)
+        ->where('siswa_id', $user->id)
+        ->first();
+
+    if (!$absenSiswa) {
+        return back()->with('error', 'Data absensi tidak ditemukan.');
+    }
+
+    // Jika belum hadir, ubah menjadi hadir
+    if ($absenSiswa->status != 'H') {
+        $absenSiswa->update([
+            'status' => 'H'
+        ]);
+    }
+
+    return back()->with('success', 'Absensi berhasil.');
+}
 
     public function materi($id)
     {

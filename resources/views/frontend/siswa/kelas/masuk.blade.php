@@ -195,7 +195,7 @@
                            value="{{ encrypt($jadwal->id) }}">
 
                     <button class="btn btn-primary form-control">
-                        {{ $isAbsen ? 'Sudah Absen' : 'Absen' }}
+                        {{ $isAbsen ? 'Absen' : 'Absen' }}
                         <i class="fas fa-arrow-right"></i>
                     </button>
                 </form>
@@ -279,25 +279,33 @@
                                         {{ $absens->firstItem() + $i }}
                                     </th>
 
-                                    <td>
-                                        <div class="status-wrapper">
+                                   <td>
+    <div class="status-wrapper">
 
-                                            @if($absen->status == 1)
-                                                <span class="badge badge-success">
-                                                    Hadir
-                                                </span>
-                                            @elseif($absen->status == 2)
-                                                <span class="badge badge-warning">
-                                                    Izin
-                                                </span>
-                                            @else
-                                                <span class="badge badge-danger">
-                                                    Tidak Hadir
-                                                </span>
-                                            @endif
+        @if($absen->status == 'H')
+            <span class="badge badge-success">
+                Hadir
+            </span>
 
-                                        </div>
-                                    </td>
+        @elseif($absen->status == 'I')
+            <span class="badge badge-warning">
+                Izin
+            </span>
+
+        @elseif($absen->status == 'S')
+            <span class="badge badge-info">
+                Sakit
+            </span>
+
+        @else
+            <span class="badge badge-danger">
+                Tidak Hadir
+            </span>
+
+        @endif
+
+    </div>
+</td>
 
                                     <td>
                                         {{ $jadwal->mapel->nm_mapel }}

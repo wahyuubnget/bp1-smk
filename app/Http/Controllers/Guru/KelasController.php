@@ -15,31 +15,35 @@ class KelasController extends Controller
 
         if (waktuSekarang() >= $jadwal->jam_masuk && waktuSekarang() <= $jadwal->jam_keluar) {
 
-            $siswa = Siswa::with(['siswaAbsenHariIni' => function ($q) use ($jadwal) {
-                $q->where('jadwal_id', $jadwal->id);
-            }])->where('kelas_id', $jadwal->kelas_id)->get();
+            $siswa = Siswa::with([
+                'siswaAbsenHariIni' => function ($q) use ($jadwal) {
+                    $q->where('jadwal_id', $jadwal->id)
+                      ->whereDate('created_at', today());
+                }
+            ])->where('kelas_id', $jadwal->kelas_id)->get();
 
             // =========================
             // HITUNG ABSENSI
             // =========================
 
             $siswaHadir = $siswa->filter(function ($s) {
-                return optional($s->siswaAbsenHariIni)->status == 1;
+                return optional($s->siswaAbsenHariIni)->status == 'H';
             })->count();
 
             $siswaIzin = $siswa->filter(function ($s) {
-                return optional($s->siswaAbsenHariIni)->status == 2;
+                return optional($s->siswaAbsenHariIni)->status == 'I';
             })->count();
 
             $siswaTidakHadir = $siswa->filter(function ($s) {
-                return optional($s->siswaAbsenHariIni)->status == 0;
+                return optional($s->siswaAbsenHariIni)->status == 'A';
             })->count();
 
             // =========================
 
-            $absen = Absen::where('guru_id', Auth::Id())
+            $absen = Absen::where('guru_id', Auth::id())
                 ->where('jadwal_id', $jadwal->id)
-                ->whereDate('created_at', now())
+                ->whereDate('created_at', today())
+                ->where('parent', 0)
                 ->first();
 
             return view('frontend.guru.kelas.masuk', compact(
@@ -57,24 +61,28 @@ class KelasController extends Controller
 
     public function storeAbsen()
     {
-        $absen = collect(Absen::where('guru_id', Auth::Id())
-            ->where('jadwal_id', request('jadwal'))
-            ->whereDate('created_at', date('Y-m-d'))
-            ->first());
+        $absen = collect(
+            Absen::where('guru_id', Auth::id())
+                ->where('jadwal_id', request('jadwal'))
+                ->whereDate('created_at', today())
+                ->where('parent', 0)
+                ->first()
+        );
 
         if ($absen->isNotEmpty()) {
+
             for ($i = 0; $i < count(request('siswa')); $i++) {
 
                 Absen::updateOrCreate(
                     [
                         'siswa_id' => request('siswa')[$i],
-                        'parent' => $absen['id']
+                        'parent'   => $absen['id']
                     ],
                     [
-                        'parent' => request('parent'),
-                        'status' => request('status')[$i],
-                        'jadwal_id' => request('jadwal'),
-                        'pertemuan' => request('pertemuan'),
+                        'parent'     => $absen['id'],
+                        'status'     => request('status')[$i],
+                        'jadwal_id'  => request('jadwal'),
+                        'pertemuan'  => request('pertemuan'),
                     ]
                 );
 
@@ -95,7 +103,8 @@ class KelasController extends Controller
             ->where('mapel_id', $jadwal->mapel_id)
             ->where('guru_id', $jadwal->guru_id)
             ->where('kelas_id', $jadwal->kelas_id)
-            ->latest()->get();
+            ->latest()
+            ->get();
 
         return view('frontend.guru.kelas.materi', compact('materis', 'jadwal'));
     }

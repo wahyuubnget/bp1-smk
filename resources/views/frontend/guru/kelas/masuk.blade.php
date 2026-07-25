@@ -253,33 +253,44 @@ height="45">
 <div class="d-flex flex-wrap">
 
 <div class="pretty p-default p-round p-thick mr-3">
+
 <input type="radio"
 name="status[{{ $i }}]"
-value="1"
-{{ optional($sw->siswaAbsenHariIni)->status == 1 ? 'checked' : '' }}>
+value="H"
+{{ optional($sw->siswaAbsenHariIni)->status == 'H' ? 'checked' : '' }}>
+
 <div class="state p-primary-o">
 <label>Hadir</label>
 </div>
+
 </div>
 
+
 <div class="pretty p-default p-round p-thick mr-3">
+
 <input type="radio"
 name="status[{{ $i }}]"
-value="2"
-{{ optional($sw->siswaAbsenHariIni)->status == 2 ? 'checked' : '' }}>
+value="I"
+{{ optional($sw->siswaAbsenHariIni)->status == 'I' ? 'checked' : '' }}>
+
 <div class="state p-warning-o">
 <label>Izin</label>
 </div>
+
 </div>
 
+
 <div class="pretty p-default p-round p-thick">
+
 <input type="radio"
 name="status[{{ $i }}]"
-value="0"
-{{ optional($sw->siswaAbsenHariIni)->status == 0 ? 'checked' : '' }}>
+value="A"
+{{ optional($sw->siswaAbsenHariIni)->status == 'A' ? 'checked' : '' }}>
+
 <div class="state p-danger-o">
 <label>Tidak Hadir</label>
 </div>
+
 </div>
 
 </div>

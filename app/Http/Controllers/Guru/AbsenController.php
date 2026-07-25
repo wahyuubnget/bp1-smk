@@ -74,7 +74,7 @@ class AbsenController extends Controller
                 'pertemuan' => $absen->pertemuan,
 
                 // ✅ INI YANG PENTING (DEFAULT HADIR)
-                'status' => 'H'
+                'status' => 'A'
             ]);
         }
 
